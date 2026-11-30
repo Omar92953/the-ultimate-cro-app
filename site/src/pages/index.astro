@@ -2,7 +2,7 @@
 import Base from "../layouts/Base.astro";
 import InstallButton from "../components/InstallButton.astro";
 import HeroMock from "../components/HeroMock.astro";
-import MiniDemo from "../components/MiniDemo.astro";
+import WidgetShot from "../components/WidgetShot.astro";
 import PlanCards from "../components/PlanCards.astro";
 import Faq, { type QA } from "../components/Faq.astro";
 import NotifyCta from "../components/NotifyCta.astro";
@@ -22,8 +22,46 @@ const page = PAGES.home;
 const heroDemo = new URL(demoUrl("upsell")).pathname;
 const free = PLANS.free;
 
-/** The strip of feature cards, each with a small picture of what it adds to a store. */
-const STRIP: FeatureKey[] = ["bundles", "upsell", "cross_sell", "cart_offers", "reviews", "countdown", "shipping_bar", "sticky_atc", "sales_pop", "videos", "wishlist", "faq"];
+/**
+ * The strip of feature cards. Each picture is the real widget as the app draws it on a store (close-ups
+ * from the demo store: demos/cards.mjs → src/assets/cards/<key>.png), with the part of the app it's in.
+ */
+const STRIP: { key: FeatureKey; group: string }[] = [
+  { key: "bundles", group: "Offers" },
+  { key: "upsell", group: "Offers" },
+  { key: "cross_sell", group: "Offers" },
+  { key: "post_purchase", group: "After payment" },
+  { key: "loyalty", group: "Loyalty" },
+  { key: "track", group: "After the order" },
+  { key: "returns", group: "After the order" },
+  { key: "reviews", group: "Store sections" },
+  { key: "cart_offers", group: "Cart" },
+  { key: "countdown", group: "Store sections" },
+  { key: "shipping_bar", group: "Store sections" },
+  { key: "sticky_atc", group: "Store sections" },
+  { key: "sales_pop", group: "Store sections" },
+  { key: "faq", group: "Store sections" },
+];
+
+/** After the order: the Track page that sells and Returns that keep the sale (src/assets/cards). */
+const AFTER = [
+  {
+    key: "track" as FeatureKey,
+    eyebrow: "Track page",
+    title: "A tracking page that sells",
+    text: "Shoppers come back to check their parcel. The Track page shows where it is, then gives them a reason to buy again.",
+    points: ["Delivery status, tracking number and expected date", "A next order code and free shipping for the next 48 hours", "\"Pairs well with your order\" products and Buy again", "Works with any courier, even one with no tracking system"],
+    alt: "The CRO Toolbox Track page for order #1042: shipped, a free shipping offer for the next order, and the parcel in transit with UPS",
+  },
+  {
+    key: "returns" as FeatureKey,
+    eyebrow: "Returns",
+    title: "Returns that keep the sale",
+    text: "Shoppers pick the items and tell you why. Before a refund, the page offers store credit with a bonus or an exchange.",
+    points: ["Choose items and quantities, then a reason for each return", "Store credit with a bonus offered first, then exchange, then refund", "Every request becomes a Shopify return you approve in the app", "Auto approve and restock on Pro"],
+    alt: "The CRO Toolbox Returns page: an item ticked, the reason Wrong size, and store credit with 10% extra offered before a refund",
+  },
+];
 
 /**
  * "Why CRO Toolbox" rows. `shot` = the app screenshot for the row: site/src/assets/app/<name>.png.
@@ -189,20 +227,24 @@ const schema = [organization(), website(), softwareApplication(page.description)
       <div class="head strip-head">
         <span class="eyebrow">On your store</span>
         <h2>What CRO Toolbox adds to your store</h2>
-        <p class="lead">Widgets and sections that sit in your theme like they were made for it. Scroll for more.</p>
+        <p class="lead">Every picture below is the real widget, exactly as it shows on a store. Scroll for more.</p>
       </div>
     </div>
     <ul class="strip" role="list">
       {
-        STRIP.map((k) => (
+        STRIP.map(({ key, group }) => (
           <li>
-            <a class="feat" href={featurePath(k)}>
+            <a class="feat" href={featurePath(key)}>
               <div class="feat-art">
-                <MiniDemo kind={k} />
+                <WidgetShot name={key} alt={`${featureTitle(key)} on a store`} />
               </div>
               <div class="feat-text">
-                <h3>{featureTitle(k)}</h3>
-                <p>{featureAbout(k)}</p>
+                <span class="feat-group">{group}</span>
+                <h3>{featureTitle(key)}</h3>
+                <p>{featureAbout(key)}</p>
+                <span class="feat-more" aria-hidden="true">
+                  Learn more <span>→</span>
+                </span>
               </div>
             </a>
           </li>
@@ -279,7 +321,7 @@ const schema = [organization(), website(), softwareApplication(page.description)
     <div class="wrap">
       <div class="row loyalty">
         <div class="row-shot">
-          <Shot name="features/loyalty-program" alt="The CRO Toolbox rewards panel on a store: points balance, ways to earn and rewards to spend" />
+          <WidgetShot name="loyalty" size="large" tone="mint" whole alt="The CRO Toolbox rewards panel on a store: join and earn rewards, ways to earn and rewards to spend" />
         </div>
         <div class="row-text">
           <span class="eyebrow">Loyalty program</span>
@@ -289,7 +331,7 @@ const schema = [organization(), website(), softwareApplication(page.description)
             {LOYALTY_POINTS.map((t) => <li>{t}</li>)}
           </ul>
           <p class="muted small">
-            On {loyaltyPlan.name} ({money(loyaltyPlan.monthly)} a month) for {n(PLANS.growth.limits.loyaltyOrders)} orders that earn points a month.
+            On {loyaltyPlan.name} ({money(loyaltyPlan.monthly)} a month) for {n(PLANS.growth.limits.loyaltyOrders)} orders that earn points a month.{" "}
             {PLANS.pro.name} raises it to {n(PLANS.pro.limits.loyaltyOrders)} and adds {LOYALTY_PRO.slice(0, 3).join(", ")} and more.
           </p>
           <div class="actions">
@@ -300,6 +342,39 @@ const schema = [organization(), website(), softwareApplication(page.description)
       </div>
     </div>
   </section>
+  <!-- After the order: Track page and Returns -->
+  <section class="section mist" id="after">
+    <div class="wrap">
+      <div class="head center">
+        <span class="eyebrow">After the order</span>
+        <h2>Tracking and returns that sell</h2>
+        <p class="lead">The pages shoppers visit after they buy usually earn nothing. In CRO Toolbox they bring the next order.</p>
+      </div>
+      <div class="after">
+        {
+          AFTER.map((a) => (
+            <article class="after-card">
+              <WidgetShot name={a.key} size="large" alt={a.alt} />
+              <div class="after-text">
+                <span class="eyebrow">{a.eyebrow}</span>
+                <h3>{a.title}</h3>
+                <p class="muted">{a.text}</p>
+                <ul class="ticks">
+                  {a.points.map((t) => (
+                    <li>{t}</li>
+                  ))}
+                </ul>
+                <a class="link" href={featurePath(a.key)}>
+                  See {a.eyebrow.toLowerCase()} →
+                </a>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
   <!-- Features by area -->
   <section class="section" id="features">
     <div class="wrap">
@@ -504,8 +579,8 @@ const schema = [organization(), website(), softwareApplication(page.description)
     margin: 0;
     display: grid;
     grid-auto-flow: column;
-    grid-auto-columns: minmax(250px, 270px);
-    gap: 16px;
+    grid-auto-columns: minmax(270px, 300px);
+    gap: 20px;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     padding: 4px max(var(--gutter), calc((100vw - var(--wrap)) / 2 + var(--gutter))) 24px;
@@ -521,29 +596,109 @@ const schema = [organization(), website(), softwareApplication(page.description)
     width: 100%;
     flex-direction: column;
     background: #fff;
-    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    border-radius: 20px;
     overflow: hidden;
     text-decoration: none;
+    color: inherit;
+    box-shadow: 0 1px 2px rgb(11 11 15 / 0.03);
+    transition:
+      transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+      box-shadow 0.3s ease,
+      border-color 0.3s ease;
   }
-  .feat:hover h3 {
-    text-decoration: underline;
-    text-underline-offset: 3px;
+  .feat:hover {
+    transform: translateY(-4px);
+    border-color: transparent;
+    box-shadow: var(--shadow-lg);
+  }
+  .feat:hover :global(.ws img) {
+    transform: scale(1.03);
+  }
+  .feat:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
   }
   .feat-art {
-    height: 200px;
-    background: linear-gradient(160deg, #f1f1ec, #e6e6df);
+    height: 260px;
   }
   .feat-text {
-    padding: 18px 20px 20px;
+    padding: 20px 22px 22px;
     display: flex;
     flex-direction: column;
     gap: 6px;
     flex: 1;
   }
+  .feat-group {
+    font-size: 0.72rem;
+    font-weight: 650;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-deep);
+  }
+  .feat-text h3 {
+    font-size: 1.15rem;
+  }
   .feat-text p {
     font-size: 0.92rem;
     color: var(--muted);
     flex: 1;
+  }
+  .feat-more {
+    margin-top: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .feat-more span {
+    display: inline-block;
+    transition: transform 0.25s ease;
+  }
+  .feat:hover .feat-more span {
+    transform: translateX(4px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .feat,
+    .feat-more span {
+      transition: none;
+    }
+    .feat:hover {
+      transform: none;
+    }
+  }
+  /* After the order: two showcase cards, picture on top. */
+  .after {
+    display: grid;
+    gap: 24px;
+    margin-top: 40px;
+  }
+  @media (min-width: 900px) {
+    .after {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .after-card {
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    overflow: hidden;
+  }
+  .after-card :global(.ws--large) {
+    border-radius: 0;
+    height: 440px;
+    min-height: 0;
+  }
+  .after-card :global(.ws--large img) {
+    max-height: 100%;
+  }
+  .after-text {
+    padding: 28px clamp(22px, 3vw, 36px) 32px;
+  }
+  .after-text h3 {
+    font-size: clamp(1.35rem, 2.2vw, 1.7rem);
+    margin: 8px 0 10px;
   }
   .strip-foot {
     margin-top: 8px;

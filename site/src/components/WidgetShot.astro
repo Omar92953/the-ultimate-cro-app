@@ -1,0 +1,131 @@
+---
+/**
+ * A real widget, exactly as the app draws it on a store (close-ups from demos/cards.mjs in
+ * src/assets/cards), floating on a soft backdrop. "card" fills a feature card's picture area;
+ * "large" is for the showcase rows (loyalty, Track page, Returns).
+ */
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+interface Props {
+  /** The feature key: src/assets/cards/<key>.png. */
+  name: string;
+  alt: string;
+  size?: "card" | "large";
+  /** "warm" (default), "mint" or "ink" backdrop. */
+  tone?: "warm" | "mint" | "ink";
+  eager?: boolean;
+  /** Always show the whole widget, even a tall one (no fade). */
+  whole?: boolean;
+}
+const { name, alt, size = "card", tone = "warm", eager = false, whole = false } = Astro.props;
+const all = import.meta.glob<{ default: ImageMetadata }>("../assets/cards/*.png", { eager: true });
+const img = all[`../assets/cards/${name}.png`]?.default;
+const sizes = size === "card" ? "300px" : "(min-width: 980px) 520px, 90vw";
+// Tall widgets (bundle builder, after purchase offer…) show their top at a readable size and fade out
+// at the bottom, instead of shrinking to fit.
+const tall = !whole && !!img && img.height / img.width > 0.85;
+---
+
+{
+  img && (
+    <div class:list={["ws", `ws--${size}`, `ws--${tone}`, tall && "ws--tall"]}>
+      <Image src={img} alt={alt} widths={size === "card" ? [300, 600] : [420, 640, 960]} sizes={sizes} loading={eager ? "eager" : "lazy"} />
+    </div>
+  )
+}
+
+<style>
+  .ws {
+    position: relative;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .ws::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .ws--warm::before {
+    background:
+      radial-gradient(120% 90% at 15% 0%, #ffffff 0%, transparent 55%),
+      radial-gradient(90% 80% at 100% 100%, rgb(62 224 143 / 0.12), transparent 60%),
+      linear-gradient(160deg, #f4f3ee, #e9e8e1);
+  }
+  .ws--mint::before {
+    background:
+      radial-gradient(110% 90% at 0% 0%, #ffffff 0%, transparent 55%),
+      radial-gradient(90% 90% at 100% 100%, rgb(62 224 143 / 0.28), transparent 65%),
+      linear-gradient(160deg, #eefaf3, #dff3e8);
+  }
+  .ws--ink::before {
+    background:
+      radial-gradient(90% 80% at 100% 0%, rgb(62 224 143 / 0.22), transparent 60%),
+      linear-gradient(160deg, #1b1c22, #0b0b0f);
+  }
+  .ws img {
+    display: block;
+    width: auto;
+    height: auto;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow:
+      0 1px 2px rgb(11 11 15 / 0.06),
+      0 18px 40px rgb(11 11 15 / 0.14);
+    transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  /* Card: a short widget sits in the middle of the picture area; a tall one shows its top and fades out. */
+  .ws--card {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    padding: 22px;
+  }
+  .ws--card img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+  .ws--card.ws--tall {
+    align-items: flex-start;
+    padding-bottom: 0;
+  }
+  .ws--card.ws--tall img {
+    width: 86%;
+    max-width: 86%;
+    max-height: none;
+    border-radius: 14px 14px 0 0;
+    -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent);
+    mask-image: linear-gradient(to bottom, #000 72%, transparent);
+  }
+  /* Large: a tall panel for the showcase rows. */
+  .ws--large {
+    border-radius: var(--radius);
+    padding: clamp(24px, 5vw, 56px);
+    min-height: 360px;
+  }
+  .ws--large img {
+    max-width: min(100%, 420px);
+    max-height: 560px;
+    object-fit: contain;
+    border-radius: 16px;
+  }
+  .ws--large.ws--tall {
+    align-items: start;
+    padding-bottom: 0;
+  }
+  .ws--large.ws--tall img {
+    max-height: none;
+    border-radius: 16px 16px 0 0;
+    -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent 92%);
+    mask-image: linear-gradient(to bottom, #000 60%, transparent 92%);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ws img {
+      transition: none;
+    }
+  }
+</style>
