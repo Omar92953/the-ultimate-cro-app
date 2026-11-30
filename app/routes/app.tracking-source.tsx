@@ -104,7 +104,9 @@ export default function TrackingSource() {
   const linksDirty = JSON.stringify(links) !== JSON.stringify(d.cfg.carrierLinks);
 
   const choice = (c: ReturnType<typeof choices>[number]) => {
-    const locked = c.key !== "shopify" && !d.cfg.advanced;
+    // Live tracking from the app's own account is switched off for now (plans.ts LIVE_TRACKING): shown as coming soon.
+    const soon = c.key === "live" && !LIVE_TRACKING;
+    const locked = c.key !== "shopify" && !d.cfg.advanced && !soon;
     const unavailable = c.key === "live" && !d.cfg.liveReady;
     const on = d.cfg.source === c.key;
     return (
@@ -115,10 +117,14 @@ export default function TrackingSource() {
               <s-stack direction="inline">
                 <Pill tone="ok">In use</Pill>
               </s-stack>
+            ) : soon ? (
+              <s-stack direction="inline">
+                <Pill>Coming soon</Pill>
+              </s-stack>
             ) : null}
-            <s-text color="subdued">{c.text}</s-text>
+            <s-text color="subdued">{soon ? "Where the parcel is now and its full history, from 3,500+ carriers worldwide, found from the tracking number, with no tracking account of your own. Until then, use your own tracking service key or a webhook link below." : c.text}</s-text>
             {c.key === "live" && d.cfg.advanced && d.cfg.liveReady ? <s-text color="subdued">{`${d.cfg.live.used} of ${d.cfg.live.limit} shipments used this month`}</s-text> : null}
-            {c.key === "live" && unavailable ? <s-text color="subdued">Live tracking isn&apos;t switched on yet. Use your own key or a webhook link for now.</s-text> : null}
+            {c.key === "live" && unavailable && !soon ? <s-text color="subdued">Live tracking isn&apos;t switched on yet. Use your own key or a webhook link for now.</s-text> : null}
             {c.key === "own" && d.cfg.advanced ? (
               <s-stack gap="small-200">
                 {d.cfg.hasKey ? (
@@ -206,7 +212,7 @@ export default function TrackingSource() {
           </HomeRow>
         ) : null}
         <HomeRow title="Tracking" subtitle={d.cfg.advanced ? `On your plan: every way below${LIVE_TRACKING ? `, with ${d.cfg.live.limit.toLocaleString()} live tracked shipments a month` : ""}. If one has nothing for a shipment, the next one is used, then Shopify's data.` : "On the Growth and Pro plans: updates from your shipping company or tracking service."} action={d.cfg.advanced ? null : <Pill>Growth plan</Pill>} bare>
-          <s-stack gap="base">{choices(d.cfg.live.limit).filter((c) => LIVE_TRACKING || c.key !== "live").map(choice)}</s-stack>
+          <s-stack gap="base">{choices(d.cfg.live.limit).map(choice)}</s-stack>
         </HomeRow>
         <HomeRow title="A courier with no tracking system" subtitle="Type its updates yourself.">
           <s-stack direction="inline" gap="base" alignItems="center" justifyContent="space-between">

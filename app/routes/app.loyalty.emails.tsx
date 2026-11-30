@@ -5,7 +5,7 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import type { ActionFunctionArgs, HeadersFunction, LoaderFunctionArgs } from "react-router";
-import { redirect, useFetcher, useLoaderData } from "react-router";
+import { useFetcher, useLoaderData } from "react-router";
 import { useAppBridge } from "@shopify/app-bridge-react";
 import { boundary } from "@shopify/shopify-app-react-router/server";
 import { authenticate } from "../shopify.server";
@@ -27,8 +27,8 @@ import css from "../components/TrackingHub.module.css";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const { admin, session } = await authenticate.admin(request);
-  // Hidden until the email service is set up (app.tsx `emails`).
-  if (!mailProvider().ready()) throw redirect("/app/loyalty");
+  // Until the email service is set up (app.tsx `emails`), the page says the emails are coming soon.
+  if (!mailProvider().ready()) return { soon: true as const };
   const [p, log, sender, shop, access] = await Promise.all([
     getProgram(session.shop),
     emailLog(session.shop),
@@ -96,8 +96,40 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 type C = LoyaltyConfig;
 const STATUS: Record<string, { label: string; tone?: "ok" | "warn" }> = { sent: { label: "Sent", tone: "ok" }, skipped: { label: "Skipped" }, failed: { label: "Failed", tone: "warn" }, bounced: { label: "Bounced", tone: "warn" } };
 
-export default function LoyaltyEmails() {
+type Data = Exclude<ReturnType<typeof useLoaderData<typeof loader>>, { soon: true }>;
+
+export default function LoyaltyEmailsPage() {
   const d = useLoaderData<typeof loader>();
+  return "soon" in d ? <EmailsSoon /> : <LoyaltyEmails d={d} />;
+}
+
+/** Before the email service is set up: what the emails will be, and where members see their points meanwhile. */
+function EmailsSoon() {
+  return (
+    <s-page heading="Emails" inlineSize="base">
+      <s-link slot="breadcrumb-actions" href="/app/loyalty">
+        Loyalty
+      </s-link>
+      <FeatureTabs feature="loyalty" />
+      <s-section>
+        <s-stack gap="base">
+          <s-stack direction="inline">
+            <Pill>Coming soon</Pill>
+          </s-stack>
+          <s-text>Soon the app will email your members for you, in your store&apos;s look and languages:</s-text>
+          <s-unordered-list>
+            {EMAIL_KINDS.map((k) => (
+              <s-list-item key={k}>{`${EMAIL_INFO[k].title}: ${EMAIL_INFO[k].when.charAt(0).toLowerCase()}${EMAIL_INFO[k].when.slice(1)}`}</s-list-item>
+            ))}
+          </s-unordered-list>
+          <s-text color="subdued">Until then, members see their points, rewards and tier in the rewards widget, on the Rewards page, in their customer account and on the thank you page. Nothing to set up now.</s-text>
+        </s-stack>
+      </s-section>
+    </s-page>
+  );
+}
+
+function LoyaltyEmails({ d }: { d: Data }) {
   const fetcher = useFetcher<typeof action>();
   const shopify = useAppBridge();
   const [cfg, setCfg] = useState<C>(d.config);
