@@ -21,8 +21,11 @@ On Omar's Mac: `~/Workspace/Coding/Shopify apps/Cro Toolbox/cro-toolbox` (moved 
 `~/Workspace/the-ultimate-cro-app`). The Shopify app handle and the GitHub
 repo are still named `the-ultimate-cro-app`; don't rename them (admin URLs and Render depend on them).
 
-## Status (2026-10-29, resubmitted)
+## Status (2026-11-30, approved and live on the App Store)
 
+- **2026-11-30: approved and published** on the Shopify App Store, fully visible: https://apps.shopify.com/cro-toolbox
+  (launched November 30, 2026). The website's Install buttons go to it (#406). Review-time rules no longer apply, but
+  extension and theme changes still mean a new app version for every store: test them on Testing 3 first.
 - **2026-11-28: answered App Review feedback 143016** (2.1.4, Analytics didn't show a new order; fixed in #400 and #402,
   video https://youtu.be/o5emmEoSp8o, marked resolved and resubmitted). Status "In review, we're reviewing your response".
   Details: `docs/submission-review.md`.
