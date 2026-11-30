@@ -352,7 +352,7 @@
 .ucs-ic--flow .ucs-ic__track { --ucs-flow-w: min(32%, 400px); grid-template-columns: calc(50% - var(--ucs-flow-w) / 2) repeat(var(--ucs-flow-n, 6), var(--ucs-flow-w)) calc(50% - var(--ucs-flow-w) / 2); grid-auto-columns: var(--ucs-flow-w); column-gap: 0; padding: 28px 0; }
 .ucs-ic__pad { pointer-events: none; }
 .ucs-ic--flow .ucs-ic__arrow { z-index: 20; }
-.ucs-ic--flow .ucs-ic__slide { position: relative; scroll-snap-align: center; transition: transform 0.2s ease-out, opacity 0.2s ease-out; }
+.ucs-ic--flow .ucs-ic__slide { position: relative; scroll-snap-align: center; transition: opacity 0.2s ease-out; }
 .ucs-ic--flow .ucs-ic__card { display: block; background: #fff; border-radius: var(--ucs-ic-r, 12px); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18); overflow: hidden; }
 @media (max-width: 749px) { .ucs-ic--flow .ucs-ic__track { --ucs-flow-w: 66%; } }
 @media (prefers-reduced-motion: reduce) { .ucs-ic--flow .ucs-ic__slide { transition: none; } }
@@ -519,7 +519,7 @@ a.ucs-ic__card:hover .ucs-ic__media img { transform: scale(1.03); }
 /* Coverflow reviews (Reviews → Coverflow): one large card in the centre, the others smaller behind it, drawn by
    ucs-reviews.js from each card's distance to the centre. Spacer columns let the first and last cards centre too. */
 .ucs-rv.ucs-rv--flow .ucs-rv__track { --ucs-flow-w: var(--ucs-rv-cw, min(34%, 380px)); position: relative; grid-template-columns: calc(50% - var(--ucs-flow-w) / 2) repeat(var(--ucs-flow-n, 6), var(--ucs-flow-w)) calc(50% - var(--ucs-flow-w) / 2); grid-auto-columns: var(--ucs-flow-w); column-gap: 0; align-items: center; justify-content: start; padding: 26px 0 30px; }
-.ucs-rv--flow .ucs-rv__card { scroll-snap-align: center; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16); transition: transform 0.2s ease-out, opacity 0.2s ease-out; }
+.ucs-rv--flow .ucs-rv__card { scroll-snap-align: center; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16); transition: opacity 0.2s ease-out; }
 .ucs-rv__pad { pointer-events: none; }
 .ucs-rv--flow .ucs-rv__nav, .ucs-rv--flow .ucs-rv__arrow { position: relative; z-index: 20; }
 @media (max-width: 749px) { .ucs-rv.ucs-rv--flow .ucs-rv__track { --ucs-flow-w: 72%; } }

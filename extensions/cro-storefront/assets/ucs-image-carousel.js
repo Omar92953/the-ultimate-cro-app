@@ -76,11 +76,29 @@
     var pages = function () {
       return Math.max(1, Math.round((track.scrollWidth - track.clientWidth) / step()) + 1);
     };
+    var flow = root.classList.contains("ucs-ic--flow");
+    // Where slide i rests (centred in coverflow, at the start otherwise). Scrolling straight there, not by a
+    // rounded step, keeps the browser's snapping from moving the carousel again once it stops.
+    var spot = function (i) {
+      var sl = slides[i], max = track.scrollWidth - track.clientWidth;
+      return Math.max(0, Math.min(max, Math.round(flow ? sl.offsetLeft + sl.offsetWidth / 2 - track.clientWidth / 2 : sl.offsetLeft)));
+    };
     var go = function (dir) {
-      var end = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
-      if (dir > 0 && end) track.scrollTo({ left: 0, behavior: "smooth" });
-      else if (dir < 0 && track.scrollLeft < 4) track.scrollTo({ left: track.scrollWidth, behavior: "smooth" });
-      else track.scrollBy({ left: dir * step(), behavior: "smooth" });
+      var max = track.scrollWidth - track.clientWidth, cur = 0, best = Infinity;
+      for (var i = 0; i < slides.length; i++) {
+        var gap = Math.abs(spot(i) - track.scrollLeft);
+        if (gap < best) { best = gap; cur = i; }
+      }
+      var to;
+      if (dir > 0 && track.scrollLeft >= max - 4) to = 0;
+      else if (dir < 0 && track.scrollLeft < 4) to = max;
+      else {
+        // Skip slides that rest at the same spot (the last ones when several show at once).
+        var k = cur;
+        do { k += dir; } while (k > 0 && k < slides.length - 1 && spot(k) === spot(cur));
+        to = spot(Math.max(0, Math.min(slides.length - 1, k)));
+      }
+      track.scrollTo({ left: to, behavior: "smooth" });
     };
     prev.addEventListener("click", function () { go(-1); });
     next.addEventListener("click", function () { go(1); });
@@ -95,19 +113,20 @@
         b.className = "ucs-ic__dot";
         b.setAttribute("aria-label", "Go to slide " + (i + 1));
         b.addEventListener("click", (function (k) {
-          return function () { track.scrollTo({ left: k * step(), behavior: "smooth" }); };
+          return function () { track.scrollTo({ left: slides[k] ? spot(k) : k * step(), behavior: "smooth" }); };
         })(i));
         dotsBox.appendChild(b);
       }
       dotsBox.hidden = n < 2;
     }
-    var flow = root.classList.contains("ucs-ic--flow");
     // Coverflow: each slide is drawn by its distance from the centre (same maths as image-carousel.ts flowStyle).
+    // The card inside moves and shrinks, never the slide: browsers snap to the slide's box, so a moved slide
+    // would move the snap point and make the carousel slide again after it stops.
     function draw() {
       var mid = track.scrollLeft + track.clientWidth / 2, w = step();
       Array.prototype.forEach.call(slides, function (sl) {
         var d = (sl.offsetLeft + sl.offsetWidth / 2 - mid) / w, a = Math.min(Math.abs(d), 3.5);
-        sl.style.transform = "translateX(" + (-d * 16).toFixed(1) + "%) scale(" + (1 - a * 0.12).toFixed(3) + ")";
+        if (sl.firstElementChild) sl.firstElementChild.style.transform = "translateX(" + (-d * 16).toFixed(1) + "%) scale(" + (1 - a * 0.12).toFixed(3) + ")";
         sl.style.zIndex = String(10 - Math.round(a * 2));
         sl.style.opacity = a > 3.2 ? "0" : "1";
       });

@@ -43,8 +43,16 @@ export function ReviewsPreview({ config: c, reviews }: { config: ReviewsDesign; 
   const flow = c.layout.mode === "carousel" && c.layout.effect === "coverflow";
   const go = (dir: number) => {
     const t = track.current;
-    const first = t?.querySelector(".ucs-rv__card") as HTMLElement | null;
-    if (t && first) t.scrollBy({ left: dir * (first.offsetWidth + (flow ? 0 : 16)), behavior: "smooth" });
+    const cards = t ? Array.from(t.querySelectorAll<HTMLElement>(".ucs-rv__card")) : [];
+    if (!t || !cards.length) return;
+    if (!flow) return t.scrollBy({ left: dir * (cards[0].offsetWidth + 16), behavior: "smooth" });
+    // Coverflow: straight to where the next card is centred, as on the storefront (no browser snapping there).
+    const spot = (el: HTMLElement) => Math.max(0, Math.min(t.scrollWidth - t.clientWidth, Math.round(el.offsetLeft + el.offsetWidth / 2 - t.clientWidth / 2)));
+    let cur = 0;
+    cards.forEach((el, i) => {
+      if (Math.abs(spot(el) - t.scrollLeft) < Math.abs(spot(cards[cur]) - t.scrollLeft)) cur = i;
+    });
+    t.scrollTo({ left: spot(cards[Math.max(0, Math.min(cards.length - 1, cur + dir))]), behavior: "smooth" });
   };
   // Coverflow: draw each card by its distance from the centre, like the storefront script.
   const drawFlow = () => {
@@ -161,7 +169,7 @@ export function ReviewsPreview({ config: c, reviews }: { config: ReviewsDesign; 
           </div>
         ) : null}
         <div className="ucs-rv__viewport">
-          <div className="ucs-rv__track" ref={track} onScroll={flow ? drawFlow : undefined} style={flow ? ({ "--ucs-flow-n": String(shown.length) } as CSSProperties) : undefined}>
+          <div className="ucs-rv__track" ref={track} onScroll={flow ? drawFlow : undefined} style={flow ? ({ "--ucs-flow-n": String(shown.length), scrollSnapType: "none" } as CSSProperties) : undefined}>
             {flow ? <div className="ucs-rv__pad" aria-hidden="true" /> : null}
             {shown.map((r, i) => {
               const fromProd = !r.media && !!r.product?.image;

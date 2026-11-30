@@ -34,18 +34,40 @@ export function ImageCarouselPreview({ config: c, phone }: { config: ImageCarous
     const mid = t.scrollLeft + t.clientWidth / 2;
     const w = step() || 1;
     for (const el of Array.from(t.querySelectorAll<HTMLElement>(".ucs-ic__slide"))) {
-      const st = flow ? flowStyle((el.offsetLeft + el.offsetWidth / 2 - mid) / w) : { transform: "", zIndex: "", opacity: "" };
+      // The card moves and shrinks, not the slide (the browser snaps to the slide's box), as on the storefront.
+      const { transform, ...st } = flow ? flowStyle((el.offsetLeft + el.offsetWidth / 2 - mid) / w) : { transform: "", zIndex: "", opacity: "" };
       Object.assign(el.style, st);
+      if (el.firstElementChild instanceof HTMLElement) el.firstElementChild.style.transform = transform;
     }
   };
   useEffect(drawFlow);
+  // Where slide i rests (centred in coverflow, at the start otherwise), like the storefront script: scrolling
+  // straight there keeps the browser's snapping from moving the carousel again once it stops.
+  const spot = (t: HTMLElement, els: HTMLElement[], i: number) => {
+    const max = t.scrollWidth - t.clientWidth;
+    const el = els[i];
+    return Math.max(0, Math.min(max, Math.round(flow ? el.offsetLeft + el.offsetWidth / 2 - t.clientWidth / 2 : el.offsetLeft)));
+  };
   const go = (dir: number) => {
     const t = track.current;
     if (!t) return;
-    const end = t.scrollLeft + t.clientWidth >= t.scrollWidth - 4;
-    if (dir > 0 && end) t.scrollTo({ left: 0, behavior: "smooth" });
-    else if (dir < 0 && t.scrollLeft < 4) t.scrollTo({ left: t.scrollWidth, behavior: "smooth" });
-    else t.scrollBy({ left: dir * step(), behavior: "smooth" });
+    const els = Array.from(t.querySelectorAll<HTMLElement>(".ucs-ic__slide"));
+    if (!els.length) return;
+    const max = t.scrollWidth - t.clientWidth;
+    let cur = 0;
+    els.forEach((_, i) => {
+      if (Math.abs(spot(t, els, i) - t.scrollLeft) < Math.abs(spot(t, els, cur) - t.scrollLeft)) cur = i;
+    });
+    let to: number;
+    if (dir > 0 && t.scrollLeft >= max - 4) to = 0;
+    else if (dir < 0 && t.scrollLeft < 4) to = max;
+    else {
+      let k = cur;
+      do k += dir;
+      while (k > 0 && k < els.length - 1 && spot(t, els, k) === spot(t, els, cur));
+      to = spot(t, els, Math.max(0, Math.min(els.length - 1, k)));
+    }
+    t.scrollTo({ left: to, behavior: "smooth" });
   };
 
   if (!slides.length) {
