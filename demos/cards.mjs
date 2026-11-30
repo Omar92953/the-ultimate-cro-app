@@ -37,7 +37,7 @@ const CARDS = [
   { key: "upsell", url: "/demo/upsell/design-1.html", el: ".ucro-upsell" },
   { key: "cross_sell", url: "/demo/cross-sell/design-1.html", el: ".ucro-cross", wait: 3000 },
   { key: "post_purchase", url: "/demo/post-purchase/design-1.html", el: ".pp__box", max: 640 },
-  { key: "loyalty", url: "/demo/loyalty/design-1.html", before: "document.querySelector('.ucs-loy__launch').click(); new Promise(r=>setTimeout(r,2000))", el: ".ucs-loy__panel", max: 560, pad: 0 },
+  { key: "loyalty", url: "/demo/loyalty/design-1.html", before: "document.querySelector('.ucs-loy__launch').click(); new Promise(r=>setTimeout(r,2000))", el: ".ucs-loy__panel", max: 560 },
   { key: "track", url: "/demo/track/design-1.html", before: lookup("1042"), el: ".ucs-op > *", max: 560 },
   {
     key: "returns",
@@ -50,7 +50,8 @@ const CARDS = [
   // Bars and pop ups are thin: they show with the page around them (`above`/`below` CSS px, full width).
   { key: "countdown", url: "/demo/countdown/design-1.html", el: ".ucs-cdb", above: 0, below: 330 },
   { key: "shipping_bar", url: "/demo/shipping-bar/design-1.html", el: ".ucs-fsb", above: 200, below: 24 },
-  { key: "sticky_atc", url: "/demo/sticky-atc/design-1.html", before: "window.scrollTo(0, 600); new Promise(r=>setTimeout(r,900))", el: ".ucs-sticky" },
+  // Pinned to the screen: shown as it is (hiding the page around it hides it too).
+  { key: "sticky_atc", url: "/demo/sticky-atc/design-1.html", before: "window.scrollTo(0, 600); new Promise(r=>setTimeout(r,900))", el: ".ucs-sticky", alone: false, pad: 0 },
   { key: "sales_pop", url: "/demo/sales-pop/design-1.html", vh: 640, el: ".ucs-pop", wait: 3200, above: 300, below: 16 },
   { key: "faq", url: "/demo/faq/design-1.html", el: ".ucs-faq", max: 520 },
 ];
@@ -64,10 +65,21 @@ for (const c of CARDS.filter((c) => !only.length || only.includes(c.key))) {
   if (c.before) await b.eval(c.before);
   const box = await b.eval(`(()=>{const e=document.querySelector(${JSON.stringify(c.el)}); if(!e) return null; const r=e.getBoundingClientRect(); return {x:r.left+scrollX, y:r.top+scrollY, width:r.width, height:r.height}})()`);
   if (!box || box.width < 40) { console.log(`✗ ${c.key}: ${c.el} not found`); continue; }
-  const pad = c.pad ?? 2;
+  // A close-up: everything but the widget is hidden, so its borders, corners and shadow show in full on a
+  // clean white margin, with nothing from the page around it.
+  const pad = "above" in c ? 0 : c.pad ?? 18;
+  if (!("above" in c) && c.alone !== false) {
+    await b.eval(`(()=>{const t=document.querySelector(${JSON.stringify(c.el)});
+      document.querySelectorAll('body *').forEach(e=>{ if(!e.contains(t) && !t.contains(e)) e.style.visibility='hidden'; });
+      document.documentElement.style.background='#fff'; document.body.style.background='#fff';})()`);
+  }
   const clip = "above" in c
     ? { x: 0, y: Math.max(0, box.y - c.above), width: 480, height: Math.min(box.y, c.above) + box.height + c.below }
-    : { x: Math.max(0, box.x - pad), y: Math.max(0, box.y - pad), width: box.width + pad * 2, height: Math.min(box.height, c.max ?? box.height) + pad * 2 };
+    : (() => {
+        // Never past the page's edges: a clip wider than the phone-width page makes Chrome lay it out again.
+        const x = Math.max(0, box.x - pad), right = Math.min(480, box.x + box.width + pad);
+        return { x, y: Math.max(0, box.y - pad), width: right - x, height: Math.min(box.height, c.max ?? box.height) + pad * 2 };
+      })();
   fs.writeFileSync(path.join(out, `${c.key}.png`), await b.shot(clip));
   console.log(`✓ ${c.key} ${Math.round(clip.width)}×${Math.round(clip.height)}`);
 }
