@@ -65,7 +65,7 @@ CRO Toolbox is your whole sales toolkit in one Shopify app: bundles, upsells and
 - **Starter**, $5.99 a month: 6 checkout rules, plus every offer, bundle and storefront tool.
 - **Growth**, $19.99 a month: unlimited checkout rules, plus offer results, Track and Returns pages and loyalty.
 
-Paid plans have a 14 day free trial. See the [order limits feature](/features/order-limits/), the [Shopify order limits page](/shopify-order-limits/) and [pricing](/pricing/). CRO Toolbox is launching soon on the Shopify App Store.
+Paid plans have a 14 day free trial. See the [order limits feature](/features/order-limits/), the [Shopify order limits page](/shopify-order-limits/) and [pricing](/pricing/). CRO Toolbox is [on the Shopify App Store](https://apps.shopify.com/cro-toolbox).
 
 ## Quick checklist
 
