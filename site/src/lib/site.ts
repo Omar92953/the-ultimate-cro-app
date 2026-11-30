@@ -11,8 +11,8 @@ import { TUTORIALS_READY } from "../../../app/lib/tutorials";
 
 export const SITE_URL = (process.env.SITE_URL || "https://crotoolbox.com").replace(/\/$/, "");
 
-/** TODO(Omar): the App Store listing link, once it's live (e.g. https://apps.shopify.com/cro-toolbox). */
-export const INSTALL_URL = "";
+/** The App Store listing (approved and published 2026-11-30). */
+export const INSTALL_URL = "https://apps.shopify.com/cro-toolbox";
 
 /** The support email shown on the support, privacy and terms pages (Cloudflare Email Routing to the app's Gmail). */
 export const SUPPORT_EMAIL = "support@crotoolbox.com";
@@ -42,7 +42,7 @@ export type SocialKey = keyof typeof SOCIAL;
  * profiles to this site. TODO(Omar): paste each address once the profile exists (docs/outreach/profiles.md).
  */
 export const PROFILES = {
-  shopifyAppStore: "",
+  shopifyAppStore: "https://apps.shopify.com/cro-toolbox",
   linkedin: "",
   crunchbase: "",
   g2: "",
