@@ -117,7 +117,7 @@
     if (!root.classList.contains('ucs-rv--carousel')) return;
     var step = function () {
       var card = track.querySelector('.ucs-rv__card');
-      return card ? card.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || 0) : track.clientWidth;
+      return card ? (root.classList.contains('ucs-rv--flow') ? card.offsetWidth : card.getBoundingClientRect().width) + parseFloat(getComputedStyle(track).columnGap || 0) : track.clientWidth;
     };
     var arrows = root.querySelectorAll('.ucs-rv__arrow');
     var rtl = getComputedStyle(track).direction === 'rtl';
@@ -142,12 +142,45 @@
       });
       root.classList.toggle('is-static', max <= 0);
     };
+    // Coverflow (left to right): browsers snap to each card's moved, shrunk box, so the carousel would slide
+    // again after it stops. The script snaps instead, to where each card really sits (centred).
+    var own = flow && !rtl;
+    if (own) track.style.scrollSnapType = 'none';
+    var spot = function (el) {
+      return Math.max(0, Math.min(track.scrollWidth - track.clientWidth, Math.round(el.offsetLeft + el.offsetWidth / 2 - track.clientWidth / 2)));
+    };
+    var nearest = function () {
+      var best = null, gap = Infinity;
+      track.querySelectorAll('.ucs-rv__card').forEach(function (el) {
+        var g = Math.abs(spot(el) - track.scrollLeft);
+        if (el.offsetParent && g < gap) { gap = g; best = el; }
+      });
+      return best;
+    };
     var go = function (dir, wrap) {
       var max = track.scrollWidth - track.clientWidth - 2;
       var x = Math.abs(track.scrollLeft);
       var left = wrap && dir > 0 && x >= max ? 0 : x + dir * step();
+      if (own && !(wrap && dir > 0 && x >= max)) {
+        var cards = Array.prototype.filter.call(track.querySelectorAll('.ucs-rv__card'), function (el) { return el.offsetParent; });
+        var i = cards.indexOf(nearest()) + dir;
+        left = cards[Math.max(0, Math.min(cards.length - 1, i))] ? spot(cards[Math.max(0, Math.min(cards.length - 1, i))]) : left;
+      }
       track.scrollTo({ left: rtl ? -left : left, behavior: reduce ? 'auto' : 'smooth' });
     };
+    if (own) {
+      // After a swipe or a wheel scroll stops, centre the nearest card (never while a finger is on it).
+      var touching = false, settleT = null;
+      track.addEventListener('touchstart', function () { touching = true; }, { passive: true });
+      track.addEventListener('touchend', function () { touching = false; track.dispatchEvent(new Event('scroll')); }, { passive: true });
+      track.addEventListener('scroll', function () {
+        clearTimeout(settleT);
+        settleT = setTimeout(function () {
+          var el = !touching && nearest();
+          if (el && Math.abs(spot(el) - track.scrollLeft) > 1) track.scrollTo({ left: spot(el), behavior: reduce ? 'auto' : 'smooth' });
+        }, 140);
+      }, { passive: true });
+    }
     arrows.forEach(function (a) { a.addEventListener('click', function () { go(Number(a.getAttribute('data-dir'))); restart(); }); });
     track.addEventListener('scroll', function () { window.requestAnimationFrame(update); }, { passive: true });
     window.addEventListener('resize', update);
