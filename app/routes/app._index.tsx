@@ -22,7 +22,7 @@ import { remember } from "../lib/short-cache.server";
 import { feature, featureHref, type FeatureKey } from "../lib/catalog";
 import { EXTRA_PLAN, FEATURE_PLAN, ORDER_GRACE_DAYS, PLANS, atLeast, limitOf, limitText, ordersOver } from "../lib/plans";
 import { FEATURE_IDEAS_EMAIL, TUTORIALS_URL, helpUrl } from "../lib/site";
-import { TUTORIALS_READY, WHATS_NEW, tutorialEmbedUrl, tutorialWatchUrl, type Tutorial } from "../lib/tutorials";
+import { TUTORIALS, TUTORIALS_READY, WHATS_NEW, tutorialEmbedUrl, tutorialWatchUrl, type Tutorial } from "../lib/tutorials";
 import { Button } from "../components/fields";
 import { HomeRow, HomeRows, LinkTiles, PageIntro, Pill } from "../components/ui";
 import ui from "../components/ui.module.css";
@@ -360,11 +360,11 @@ export default function Home() {
           </HomeRow>
         ) : null}
 
-        {/* Tutorials: only the recorded ones in lib/tutorials.ts; the row is hidden until there is one */}
-        {TUTORIALS_READY.length ? (
-        <HomeRow title="Tutorials" subtitle="Short videos for every part of the app." bare>
+        {/* Tutorials: the recorded ones in lib/tutorials.ts; until one is recorded, the planned ones show as "Coming soon". */}
+        {TUTORIALS.length ? (
+        <HomeRow title="Tutorials" subtitle={TUTORIALS_READY.length ? "Short videos for every part of the app." : "Short videos for every part of the app are coming soon. Until then, the help center explains every feature."} bare>
             <div className={styles.videos}>
-              {TUTORIALS_READY.map((t) => (
+              {(TUTORIALS_READY.length ? TUTORIALS_READY : TUTORIALS).map((t) => (
                 <button key={t.title} type="button" className={styles.video} disabled={!t.youtubeId} onClick={() => t.youtubeId && setPlaying(t)}>
                   <span className={styles.thumb}>
                     {t.youtubeId ? (

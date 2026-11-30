@@ -29,8 +29,8 @@ const STYLE_EDITORS: Record<string, string[]> = {
 export function FeatureTabs({ feature: key }: { feature: FeatureKey }) {
   const { plan, trial } = usePlan();
   const emails = useEmailsReady();
-  // Loyalty → Emails waits for the email service (app.tsx `emails`).
-  const tabs = (offerGroupOf(key)?.tabs ?? feature(key).tabs).filter((t) => emails || t.href !== "/app/loyalty/emails");
+  // Loyalty → Emails: until the email service is set up (app.tsx `emails`) the tab says so and its page shows "Coming soon".
+  const tabs = (offerGroupOf(key)?.tabs ?? feature(key).tabs).map((t) => (!emails && t.href === "/app/loyalty/emails" ? { ...t, label: "Emails (soon)" } : t));
   // A tab is locked when every feature on its page is locked by the plan (the free trial feature counts as open).
   const locked = (href: string) => {
     const fs = featuresForPath(href.split("?")[0]);
