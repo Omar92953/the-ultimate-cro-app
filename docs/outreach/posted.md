@@ -7,6 +7,9 @@ Paused: Shopify Community (2026-11-03, a reply was hidden by flags; only plain a
 
 | Date | Where | What | Link |
 |---|---|---|---|
+| 2026-12-01 | Quora | Answer: most recommended Shopify app for a free shipping bar (the 2026-11-27 draft, now saying the app is on the App Store) | https://www.quora.com/What-is-the-most-recommended-Shopify-app-for-displaying-a-free-shipping-bar/answer/Omar-Moaz-NGI |
+| 2026-12-01 | Medium | How to add Frequently bought together to a Shopify theme (imported, promo box replaced with the disclosure line saying it is on the App Store, 5 topics, canonical crotoolbox.com) | https://medium.com/@omarmoaz903/how-to-add-frequently-bought-together-to-a-shopify-theme-07d33ac23995 |
+| 2026-12-01 | Shopify Community | Not checked: the browser was signed out of the community, so the activity page showed "profile hidden". Still paused | https://community.shopify.com/u/omarmoaz/activity |
 | 2026-11-27 | Medium | How to set a free shipping threshold: the maths, step by step (imported, promo box replaced with the disclosure line, 5 topics, canonical crotoolbox.com) | https://medium.com/@omarmoaz903/how-to-set-a-free-shipping-threshold-the-maths-step-by-step-dc7eabae918f |
 | 2026-11-27 | Quora | Not posted: the browser needed an approval the unattended run could not get. Question picked for next run (unanswered): most recommended Shopify app for a free shipping bar; draft in docs/outreach/quora-free-shipping-bar.md | https://www.quora.com/unanswered/What-is-the-most-recommended-Shopify-app-for-displaying-a-free-shipping-bar |
 | 2026-11-20 | Quora | Answer: best Shopify apps for an order tracking page (the 2026-11-17 draft, now posted) | https://www.quora.com/What-are-the-best-Shopify-apps-for-a-tracking-order-page-2024/answer/Omar-Moaz-NGI |
