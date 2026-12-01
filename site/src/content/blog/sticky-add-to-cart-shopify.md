@@ -17,7 +17,7 @@ It is a slim bar at the bottom or top of the screen that repeats the key parts o
 ## When does a sticky add to cart bar help?
 
 - **Long product pages.** If shoppers read a lot before deciding (details, reviews, FAQ, comparison tables), the main button is far away by the time they are ready.
-- **Phones.** On a small screen the button is off screen after a swipe or two, where many shoppers browse.
+- **Phones.** Many shoppers browse on phones, and on a small screen the button is off screen after a swipe or two.
 - **Products with sizes or colours.** If the bar lets shoppers pick the option, they don't have to go back to the top to choose before adding.
 
 It helps less on short pages where the button is always in view. There it is just another bar on screen.
