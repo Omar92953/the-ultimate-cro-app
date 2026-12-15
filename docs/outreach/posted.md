@@ -7,6 +7,9 @@ Paused: Shopify Community (2026-11-03, a reply was hidden by flags; only plain a
 
 | Date | Where | What | Link |
 |---|---|---|---|
+| 2026-12-15 | Medium | Not posted: the browser was signed out of Medium (sign in page). Needs Omar to sign in again in the app's browser | https://medium.com/p/import |
+| 2026-12-15 | Quora | Not posted: the browser was signed out of Quora, and search needs a sign in. Needs Omar to sign in again | https://www.quora.com/profile/Omar-Moaz-NGI |
+| 2026-12-15 | Shopify Community | Not checked: signed out, the activity page showed "profile hidden". Still paused | https://community.shopify.com/u/omarmoaz/activity |
 | 2026-12-01 | Quora | Answer: most recommended Shopify app for a free shipping bar (the 2026-11-27 draft, now saying the app is on the App Store) | https://www.quora.com/What-is-the-most-recommended-Shopify-app-for-displaying-a-free-shipping-bar/answer/Omar-Moaz-NGI |
 | 2026-12-01 | Medium | How to add Frequently bought together to a Shopify theme (imported, promo box replaced with the disclosure line saying it is on the App Store, 5 topics, canonical crotoolbox.com) | https://medium.com/@omarmoaz903/how-to-add-frequently-bought-together-to-a-shopify-theme-07d33ac23995 |
 | 2026-12-01 | Shopify Community | Not checked: the browser was signed out of the community, so the activity page showed "profile hidden". Still paused | https://community.shopify.com/u/omarmoaz/activity |
