@@ -7,6 +7,9 @@ Paused: Shopify Community (2026-11-03, a reply was hidden by flags; only plain a
 
 | Date | Where | What | Link |
 |---|---|---|---|
+| 2026-12-25 | Medium | Not posted: still signed out of Medium (medium.com/p/import shows "Welcome back." sign in). Fourth run in a row; needs Omar to sign in again in the app's browser | https://medium.com/p/import |
+| 2026-12-25 | Quora | Not posted: Quora showed a Cloudflare security check instead of the page, so the run stopped there. It was signed out on 2026-12-22; needs Omar to open Quora in the app's browser, pass the check and sign in | https://www.quora.com/profile/Omar-Moaz-NGI |
+| 2026-12-25 | Shopify Community | Not checked: signed out, the activity page showed "profile hidden". Still paused | https://community.shopify.com/u/omarmoaz/activity |
 | 2026-12-22 | Medium | Not posted: still signed out of Medium (medium.com/p/import shows "Welcome back." sign in). Third run in a row; needs Omar to sign in again in the app's browser | https://medium.com/p/import |
 | 2026-12-22 | Quora | Not posted: still signed out of Quora (the profile shows a Sign In button). Needs Omar to sign in again | https://www.quora.com/profile/Omar-Moaz-NGI |
 | 2026-12-22 | Shopify Community | Not checked: signed out, the activity page showed "profile hidden". Still paused | https://community.shopify.com/u/omarmoaz/activity |
